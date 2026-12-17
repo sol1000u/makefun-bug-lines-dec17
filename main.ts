@@ -42,6 +42,9 @@ if (!/^P0: /.test(entry)) throw new Error("entry must open with its P0 tag");
 
 const outPath = process.env.ENTRY_OUT ?? "/output/entry.txt";
 mkdirSync(dirname(outPath), { recursive: true });
+// No trailing newline: the gate reads the file as the one subject line,
+// and an exact 80-byte file leaves no room for a judge to see a blank
+// second line that was never part of the joke.
 writeFileSync(outPath, entry, "utf8");
 console.log(`wrote ${[...entry].length} characters to ${outPath}`);
 console.log(entry);
