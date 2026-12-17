@@ -27,13 +27,18 @@ import { dirname } from "node:path";
 
 const entry = "P0: I clicked 'Yes, delete everything' six times and the app finally believed me";
 
-// Validate against the kit gate before writing anything.
+// Validate against the kit gate before writing anything. The extra
+// guards keep it a clean ticket subject line: no padding, no doubled
+// spaces, and it must open with a severity tag like a real P0 report.
 if (entry.trim().length === 0) throw new Error("entry is only white space");
+if (entry !== entry.trim()) throw new Error("entry must not be padded");
 if ([...entry].length < 1 || [...entry].length > 200) {
   throw new Error(`entry must be 1-200 characters, got ${[...entry].length}`);
 }
 if (/[\r\n]/.test(entry)) throw new Error("entry must be a single line");
+if (/ {2,}/.test(entry)) throw new Error("entry must not double spaces");
 if (/https?:\/\//i.test(entry)) throw new Error("entry must not contain links");
+if (!/^P0: /.test(entry)) throw new Error("entry must open with its P0 tag");
 
 const outPath = process.env.ENTRY_OUT ?? "/output/entry.txt";
 mkdirSync(dirname(outPath), { recursive: true });
